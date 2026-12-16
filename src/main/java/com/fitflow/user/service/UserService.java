@@ -1,5 +1,6 @@
 package com.fitflow.user.service;
 
+import com.fitflow.common.enums.UserStatus;
 import com.fitflow.user.dto.UserRequest;
 import com.fitflow.user.dto.UserResponse;
 import com.fitflow.user.entity.User;
@@ -98,7 +99,7 @@ public class UserService {
      */
     public UserResponse disableUser(Long id) {
         User user = findUserById(id);
-        user.setEnabled(false);
+        user.setStatus(UserStatus.INACTIVE);
         return userMapper.toResponse(userRepository.save(user));
     }
 

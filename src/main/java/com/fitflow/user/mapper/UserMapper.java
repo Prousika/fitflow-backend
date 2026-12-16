@@ -19,13 +19,15 @@ public class UserMapper {
      * @return the new user entity
      */
     public User toEntity(UserRequest request) {
-        return new User(
-                request.getFullName(),
+        User user = new User(
                 request.getEmail(),
                 request.getPassword(),
-                request.getRole(),
-                true
+                request.getRole()
         );
+        if (request.getStatus() != null) {
+            user.setStatus(request.getStatus());
+        }
+        return user;
     }
 
     /**
@@ -35,9 +37,11 @@ public class UserMapper {
      * @param user the entity to update
      */
     public void updateEntity(UserRequest request, User user) {
-        user.setFullName(request.getFullName());
         user.setEmail(request.getEmail());
         user.setRole(request.getRole());
+        if (request.getStatus() != null) {
+            user.setStatus(request.getStatus());
+        }
     }
 
     /**
@@ -47,7 +51,7 @@ public class UserMapper {
      * @return the request representation with no password populated
      */
     public UserRequest toRequest(User user) {
-        return new UserRequest(user.getFullName(), user.getEmail(), null, user.getRole());
+        return new UserRequest(user.getEmail(), null, user.getRole(), user.getStatus());
     }
 
     /**
@@ -59,10 +63,9 @@ public class UserMapper {
     public UserResponse toResponse(User user) {
         return new UserResponse(
                 user.getId(),
-                user.getFullName(),
                 user.getEmail(),
                 user.getRole(),
-                user.getEnabled()
+                user.getStatus()
         );
     }
 
@@ -73,6 +76,6 @@ public class UserMapper {
      * @return the profile response
      */
     public UserProfileResponse toProfileResponse(User user) {
-        return new UserProfileResponse(user.getId(), user.getFullName(), user.getEmail());
+        return new UserProfileResponse(user.getId(), user.getEmail());
     }
 }

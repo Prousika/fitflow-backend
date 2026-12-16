@@ -1,6 +1,7 @@
 package com.fitflow.user.dto;
 
 import com.fitflow.common.enums.Role;
+import com.fitflow.common.enums.UserStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,12 +21,9 @@ import lombok.Setter;
 public class UserRequest {
 
     @NotBlank
-    @Size(max = 100)
-    private String fullName;
-
     @NotBlank
     @Email
-    @Size(max = 254)
+    @Size(max = 100)
     private String email;
 
     @NotBlank
@@ -34,4 +32,6 @@ public class UserRequest {
 
     @NotNull
     private Role role;
+
+    private UserStatus status;
 }

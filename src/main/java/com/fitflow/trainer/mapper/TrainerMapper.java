@@ -12,20 +12,19 @@ public class TrainerMapper {
     public Trainer toEntity(TrainerRequest request, User user) {
         Trainer trainer = new Trainer();
         trainer.setUser(user);
-        trainer.setName(user.getFullName());
         updateEntity(request, trainer);
         return trainer;
     }
 
     public void updateEntity(TrainerRequest request, Trainer trainer) {
+        trainer.setName(request.getName());
         trainer.setSpecialization(request.getSpecialization());
         trainer.setQualification(request.getQualification());
         trainer.setExperienceYears(request.getExperienceYears());
         trainer.setPhone(request.getPhone());
         trainer.setSalary(request.getSalary());
-        trainer.setJoiningDate(request.getJoiningDate());
-        if (request.getActive() != null) {
-            trainer.setActive(request.getActive());
+        if (request.getIsActive() != null) {
+            trainer.setIsActive(request.getIsActive());
         }
     }
 
@@ -39,8 +38,7 @@ public class TrainerMapper {
                 trainer.getExperienceYears(),
                 trainer.getPhone(),
                 trainer.getSalary(),
-                trainer.getJoiningDate(),
-                trainer.getActive()
+                trainer.getIsActive()
         );
     }
 }

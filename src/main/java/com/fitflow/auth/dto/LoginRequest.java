@@ -16,7 +16,7 @@ public class LoginRequest {
 
     @NotBlank
     @Email
-    @Size(max = 254)
+    @Size(max = 100)
     private String email;
 
     @NotBlank

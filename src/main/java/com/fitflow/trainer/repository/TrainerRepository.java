@@ -10,9 +10,5 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
 
     boolean existsByUser_IdAndIdNot(Long userId, Long id);
 
-    boolean existsByPhone(String phone);
-
-    boolean existsByPhoneAndIdNot(String phone, Long id);
-
-    Optional<Trainer> findByIdAndActiveTrue(Long id);
+    Optional<Trainer> findByIdAndIsActiveTrue(Long id);
 }

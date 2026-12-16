@@ -1,5 +1,6 @@
 package com.fitflow.security;
 
+import com.fitflow.common.enums.UserStatus;
 import com.fitflow.user.entity.User;
 import com.fitflow.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPassword())
                 .authorities("ROLE_" + user.getRole().name())
-                .disabled(!Boolean.TRUE.equals(user.getEnabled()))
+                .disabled(user.getStatus() != UserStatus.ACTIVE)
                 .build();
     }
 }

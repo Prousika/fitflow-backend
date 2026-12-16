@@ -27,7 +27,6 @@ public class TrainerService {
         if (trainerRepository.existsByUser_Id(request.getUserId())) {
             throw new BadRequestException("A trainer profile already exists for this user");
         }
-        validatePhone(request.getPhone(), null);
 
         User user = findUserById(request.getUserId());
         Trainer trainer = trainerMapper.toEntity(request, user);
@@ -51,23 +50,21 @@ public class TrainerService {
         if (trainerRepository.existsByUser_IdAndIdNot(request.getUserId(), id)) {
             throw new BadRequestException("A trainer profile already exists for this user");
         }
-        validatePhone(request.getPhone(), id);
 
         User user = findUserById(request.getUserId());
         trainer.setUser(user);
-        trainer.setName(user.getFullName());
         trainerMapper.updateEntity(request, trainer);
         return trainerMapper.toResponse(trainerRepository.save(trainer));
     }
 
     public TrainerResponse deleteTrainer(Long id) {
         Trainer trainer = findTrainerById(id);
-        trainer.setActive(false);
+        trainer.setIsActive(false);
         return trainerMapper.toResponse(trainerRepository.save(trainer));
     }
 
     private Trainer findTrainerById(Long id) {
-        return trainerRepository.findByIdAndActiveTrue(id)
+        return trainerRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Trainer not found with id: " + id));
     }
 
@@ -76,16 +73,4 @@ public class TrainerService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
     }
 
-    private void validatePhone(String phone, Long trainerId) {
-        if (phone == null || phone.isBlank()) {
-            return;
-        }
-
-        boolean alreadyUsed = trainerId == null
-                ? trainerRepository.existsByPhone(phone)
-                : trainerRepository.existsByPhoneAndIdNot(phone, trainerId);
-        if (alreadyUsed) {
-            throw new BadRequestException("A trainer with this phone number already exists");
-        }
-    }
 }

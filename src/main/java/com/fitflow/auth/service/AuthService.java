@@ -5,6 +5,7 @@ import com.fitflow.auth.dto.LoginResponse;
 import com.fitflow.auth.dto.RegisterRequest;
 import com.fitflow.auth.dto.RegisterResponse;
 import com.fitflow.common.enums.Role;
+import com.fitflow.common.enums.UserStatus;
 import com.fitflow.exception.BadRequestException;
 import com.fitflow.security.CustomUserDetailsService;
 import com.fitflow.security.JwtService;
@@ -34,19 +35,17 @@ public class AuthService {
         }
 
         User user = new User(
-                request.getFullName().trim(),
                 email,
                 passwordEncoder.encode(request.getPassword()),
-                Role.MEMBER,
-                true
+                Role.MEMBER
         );
         User savedUser = userRepository.save(user);
 
         return new RegisterResponse(
                 savedUser.getId(),
-                savedUser.getFullName(),
                 savedUser.getEmail(),
-                savedUser.getRole()
+                savedUser.getRole(),
+                savedUser.getStatus()
         );
     }
 
@@ -56,14 +55,14 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BadRequestException("Invalid email or password"));
 
-        if (!Boolean.TRUE.equals(user.getEnabled())
+        if (user.getStatus() != UserStatus.ACTIVE
                 || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new BadRequestException("Invalid email or password");
         }
 
         UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
         String token = jwtService.generateToken(userDetails);
-        return new LoginResponse(token, user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+        return new LoginResponse(token, user.getId(), user.getEmail(), user.getRole(), user.getStatus());
     }
 
     private String normalizeEmail(String email) {

@@ -1,7 +1,6 @@
 package com.fitflow.trainer.dto;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,6 +20,5 @@ public class TrainerResponse {
     private Integer experienceYears;
     private String phone;
     private BigDecimal salary;
-    private LocalDate joiningDate;
-    private Boolean active;
+    private Boolean isActive;
 }

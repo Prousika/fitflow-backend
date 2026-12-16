@@ -15,12 +15,9 @@ import lombok.Setter;
 public class RegisterRequest {
 
     @NotBlank
-    @Size(max = 100)
-    private String fullName;
-
     @NotBlank
     @Email
-    @Size(max = 254)
+    @Size(max = 100)
     private String email;
 
     @NotBlank

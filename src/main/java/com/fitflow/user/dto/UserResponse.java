@@ -1,6 +1,7 @@
 package com.fitflow.user.dto;
 
 import com.fitflow.common.enums.Role;
+import com.fitflow.common.enums.UserStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,8 +17,7 @@ import lombok.Setter;
 public class UserResponse {
 
     private Long id;
-    private String fullName;
     private String email;
     private Role role;
-    private Boolean enabled;
+    private UserStatus status;
 }
