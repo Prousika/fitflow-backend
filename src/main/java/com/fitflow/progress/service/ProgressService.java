@@ -1,0 +1,89 @@
+package com.fitflow.progress.service;
+
+import com.fitflow.exception.ResourceNotFoundException;
+import com.fitflow.member.entity.Member;
+import com.fitflow.member.repository.MemberRepository;
+import com.fitflow.progress.dto.ProgressRequest;
+import com.fitflow.progress.dto.ProgressResponse;
+import com.fitflow.progress.entity.ProgressLog;
+import com.fitflow.progress.mapper.ProgressMapper;
+import com.fitflow.progress.repository.ProgressRepository;
+import com.fitflow.trainer.entity.Trainer;
+import com.fitflow.trainer.repository.TrainerRepository;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ProgressService {
+
+    private final ProgressRepository progressRepository;
+    private final MemberRepository memberRepository;
+    private final TrainerRepository trainerRepository;
+    private final ProgressMapper progressMapper;
+
+    public ProgressResponse createProgress(ProgressRequest request) {
+        Member member = findMemberById(request.getMemberId());
+        Trainer trainer = findTrainerById(request.getTrainerId());
+        ProgressLog progress = progressMapper.toEntity(request, member, trainer);
+        return progressMapper.toResponse(progressRepository.save(progress));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProgressResponse> getAllProgress() {
+        return progressRepository.findAll().stream()
+                .map(progressMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ProgressResponse getProgressById(Long id) {
+        return progressMapper.toResponse(findProgressById(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProgressResponse> getProgressHistoryByMember(Long memberId) {
+        if (!memberRepository.existsById(memberId)) {
+            throw new ResourceNotFoundException("Member not found with id: " + memberId);
+        }
+        return progressRepository.findByMember_IdOrderByRecordedDateDescIdDesc(memberId).stream()
+                .map(progressMapper::toResponse)
+                .toList();
+    }
+
+    public ProgressResponse updateProgress(Long id, ProgressRequest request) {
+        ProgressLog progress = findProgressById(id);
+        Member member = findMemberById(request.getMemberId());
+        Trainer trainer = findTrainerById(request.getTrainerId());
+        progressMapper.updateEntity(request, progress, member, trainer);
+        return progressMapper.toResponse(progressRepository.save(progress));
+    }
+
+    public ProgressResponse deleteProgress(Long id) {
+        ProgressLog progress = findProgressById(id);
+        ProgressResponse response = progressMapper.toResponse(progress);
+        progressRepository.delete(progress);
+        return response;
+    }
+
+    private ProgressLog findProgressById(Long id) {
+        return progressRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Progress record not found with id: " + id));
+    }
+
+    private Member findMemberById(Long id) {
+        return memberRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Member not found with id: " + id));
+    }
+
+    private Trainer findTrainerById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return trainerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Trainer not found with id: " + id));
+    }
+}
