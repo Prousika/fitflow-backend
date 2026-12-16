@@ -1,0 +1,71 @@
+package com.fitflow.membershipplan.controller;
+
+import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.membershipplan.dto.MembershipPlanRequest;
+import com.fitflow.membershipplan.dto.MembershipPlanResponse;
+import com.fitflow.membershipplan.service.MembershipPlanService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/membership-plans")
+@RequiredArgsConstructor
+public class MembershipPlanController {
+
+    private final MembershipPlanService membershipPlanService;
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<MembershipPlanResponse>> createMembershipPlan(
+            @Valid @RequestBody MembershipPlanRequest request
+    ) {
+        MembershipPlanResponse plan = membershipPlanService.createMembershipPlan(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(true, "Membership plan created successfully", plan));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<MembershipPlanResponse>>> getAllMembershipPlans() {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Membership plans retrieved successfully",
+                        membershipPlanService.getAllMembershipPlans())
+        );
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<MembershipPlanResponse>> getMembershipPlanById(@PathVariable Long id) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Membership plan retrieved successfully",
+                        membershipPlanService.getMembershipPlanById(id))
+        );
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<MembershipPlanResponse>> updateMembershipPlan(
+            @PathVariable Long id,
+            @Valid @RequestBody MembershipPlanRequest request
+    ) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Membership plan updated successfully",
+                        membershipPlanService.updateMembershipPlan(id, request))
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<MembershipPlanResponse>> deleteMembershipPlan(@PathVariable Long id) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Membership plan deactivated successfully",
+                        membershipPlanService.deleteMembershipPlan(id))
+        );
+    }
+}
