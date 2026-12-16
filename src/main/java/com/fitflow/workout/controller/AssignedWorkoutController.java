@@ -1,0 +1,90 @@
+package com.fitflow.workout.controller;
+
+import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.workout.dto.AssignedWorkoutRequest;
+import com.fitflow.workout.dto.AssignedWorkoutResponse;
+import com.fitflow.workout.dto.AssignedWorkoutSummaryResponse;
+import com.fitflow.workout.service.AssignedWorkoutService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+public class AssignedWorkoutController {
+
+    private final AssignedWorkoutService assignedWorkoutService;
+
+    @PostMapping("/api/assigned-workouts")
+    public ResponseEntity<ApiResponse<AssignedWorkoutResponse>> assignWorkout(
+            @Valid @RequestBody AssignedWorkoutRequest request
+    ) {
+        AssignedWorkoutResponse assignment = assignedWorkoutService.assignWorkout(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(true, "Workout assigned successfully", assignment));
+    }
+
+    @GetMapping("/api/assigned-workouts")
+    public ResponseEntity<ApiResponse<List<AssignedWorkoutSummaryResponse>>> getAllAssignedWorkouts() {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Assigned workouts retrieved successfully",
+                        assignedWorkoutService.getAllAssignedWorkouts())
+        );
+    }
+
+    @GetMapping("/api/assigned-workouts/{id}")
+    public ResponseEntity<ApiResponse<AssignedWorkoutResponse>> getAssignedWorkoutById(@PathVariable Long id) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Assigned workout retrieved successfully",
+                        assignedWorkoutService.getAssignedWorkoutById(id))
+        );
+    }
+
+    @GetMapping("/api/members/{memberId}/assigned-workouts")
+    public ResponseEntity<ApiResponse<List<AssignedWorkoutSummaryResponse>>> getAssignedWorkoutsByMember(
+            @PathVariable Long memberId
+    ) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Member assigned workouts retrieved successfully",
+                        assignedWorkoutService.getAssignedWorkoutsByMember(memberId))
+        );
+    }
+
+    @PutMapping("/api/assigned-workouts/{id}")
+    public ResponseEntity<ApiResponse<AssignedWorkoutResponse>> updateAssignedWorkout(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignedWorkoutRequest request
+    ) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Assigned workout updated successfully",
+                        assignedWorkoutService.updateAssignedWorkout(id, request))
+        );
+    }
+
+    @PatchMapping("/api/assigned-workouts/{id}/complete")
+    public ResponseEntity<ApiResponse<AssignedWorkoutResponse>> completeAssignedWorkout(@PathVariable Long id) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Workout assignment completed successfully",
+                        assignedWorkoutService.completeAssignedWorkout(id))
+        );
+    }
+
+    @DeleteMapping("/api/assigned-workouts/{id}")
+    public ResponseEntity<ApiResponse<AssignedWorkoutResponse>> deleteAssignedWorkout(@PathVariable Long id) {
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Assigned workout deleted successfully",
+                        assignedWorkoutService.deleteAssignedWorkout(id))
+        );
+    }
+}
