@@ -3,6 +3,8 @@ package com.fitflow.workout.repository;
 import com.fitflow.workout.entity.AssignedWorkout;
 import com.fitflow.workout.entity.AssignedWorkout.AssignedWorkoutStatus;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,6 +31,16 @@ public interface AssignedWorkoutRepository extends JpaRepository<AssignedWorkout
     List<AssignedWorkout> findByTrainer_Id(Long trainerId);
 
     List<AssignedWorkout> findAllByOrderByIdAsc();
+
+    Page<AssignedWorkout> findByMember_Id(Long memberId, Pageable pageable);
+
+    Page<AssignedWorkout> findByStatus(AssignedWorkoutStatus status, Pageable pageable);
+
+    Page<AssignedWorkout> findByMember_IdAndStatus(
+            Long memberId,
+            AssignedWorkoutStatus status,
+            Pageable pageable
+    );
 
     boolean existsByMember_IdAndTemplate_IdAndStatus(
             Long memberId,

@@ -1,17 +1,22 @@
 package com.fitflow.attendance.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.attendance.dto.AttendanceRequest;
 import com.fitflow.attendance.dto.AttendanceResponse;
 import com.fitflow.attendance.entity.Attendance;
 import com.fitflow.attendance.mapper.AttendanceMapper;
 import com.fitflow.attendance.repository.AttendanceRepository;
 import com.fitflow.exception.BadRequestException;
+import com.fitflow.exception.BusinessException;
 import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.member.entity.Member;
 import com.fitflow.member.repository.MemberRepository;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +33,7 @@ public class AttendanceService {
         validateTimes(request.getCheckIn(), request.getCheckOut());
         Member member = findMemberById(request.getMemberId());
         if (request.getCheckOut() == null && attendanceRepository.existsByMember_IdAndCheckOutIsNull(member.getId())) {
-            throw new BadRequestException("The member already has an active check-in");
+            throw new BusinessException("The member already has an active check-in");
         }
 
         Attendance attendance = attendanceMapper.toEntity(request, member);
@@ -36,10 +41,15 @@ public class AttendanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<AttendanceResponse> getAllAttendance() {
-        return attendanceRepository.findAll().stream()
-                .map(attendanceMapper::toResponse)
-                .toList();
+    public PaginationResponse<AttendanceResponse> getAllAttendance(
+            int page, int size, String sortBy, String direction, Long memberId
+    ) {
+        Pageable pageable = PaginationSupport.pageable(
+                page, size, sortBy, direction, Set.of("id", "checkIn", "checkOut"));
+        Page<Attendance> attendance = memberId == null
+                ? attendanceRepository.findAll(pageable)
+                : attendanceRepository.findByMember_Id(memberId, pageable);
+        return PaginationResponse.from(attendance.map(attendanceMapper::toResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)
@@ -48,13 +58,17 @@ public class AttendanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<AttendanceResponse> getAttendanceByMemberId(Long memberId) {
+    public PaginationResponse<AttendanceResponse> getAttendanceByMemberId(
+            Long memberId, int page, int size, String sortBy, String direction
+    ) {
         if (!memberRepository.existsById(memberId)) {
             throw new ResourceNotFoundException("Member not found with id: " + memberId);
         }
-        return attendanceRepository.findByMember_IdOrderByCheckInDesc(memberId).stream()
-                .map(attendanceMapper::toResponse)
-                .toList();
+        Page<Attendance> attendance = attendanceRepository.findByMember_Id(
+                memberId,
+                PaginationSupport.pageable(page, size, sortBy, direction, Set.of("id", "checkIn", "checkOut"))
+        );
+        return PaginationResponse.from(attendance.map(attendanceMapper::toResponse), sortBy, direction);
     }
 
     public AttendanceResponse updateAttendance(Long id, AttendanceRequest request) {
@@ -63,7 +77,7 @@ public class AttendanceService {
         Member member = findMemberById(request.getMemberId());
         if (request.getCheckOut() == null
                 && attendanceRepository.existsByMember_IdAndCheckOutIsNullAndIdNot(member.getId(), id)) {
-            throw new BadRequestException("The member already has another active check-in");
+            throw new BusinessException("The member already has another active check-in");
         }
 
         attendanceMapper.updateEntity(request, attendance, member);

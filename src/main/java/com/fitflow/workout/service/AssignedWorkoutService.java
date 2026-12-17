@@ -1,5 +1,7 @@
 package com.fitflow.workout.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.exception.BadRequestException;
 import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
@@ -16,8 +18,10 @@ import com.fitflow.workout.entity.WorkoutTemplate;
 import com.fitflow.workout.mapper.AssignedWorkoutMapper;
 import com.fitflow.workout.repository.AssignedWorkoutRepository;
 import com.fitflow.workout.repository.WorkoutTemplateRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,10 +49,24 @@ public class AssignedWorkoutService {
     }
 
     @Transactional(readOnly = true)
-    public List<AssignedWorkoutSummaryResponse> getAllAssignedWorkouts() {
-        return assignedWorkoutRepository.findAllByOrderByIdAsc().stream()
-                .map(assignedWorkoutMapper::toSummaryResponse)
-                .toList();
+    public PaginationResponse<AssignedWorkoutSummaryResponse> getAllAssignedWorkouts(
+            int page, int size, String sortBy, String direction,
+            Long memberId, AssignedWorkoutStatus status
+    ) {
+        Pageable pageable = PaginationSupport.pageable(
+                page, size, sortBy, direction,
+                Set.of("id", "startDate", "endDate", "status", "createdAt"));
+        Page<AssignedWorkout> assignments;
+        if (memberId != null && status != null) {
+            assignments = assignedWorkoutRepository.findByMember_IdAndStatus(memberId, status, pageable);
+        } else if (memberId != null) {
+            assignments = assignedWorkoutRepository.findByMember_Id(memberId, pageable);
+        } else if (status != null) {
+            assignments = assignedWorkoutRepository.findByStatus(status, pageable);
+        } else {
+            assignments = assignedWorkoutRepository.findAll(pageable);
+        }
+        return PaginationResponse.from(assignments.map(assignedWorkoutMapper::toSummaryResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)
@@ -57,13 +75,19 @@ public class AssignedWorkoutService {
     }
 
     @Transactional(readOnly = true)
-    public List<AssignedWorkoutSummaryResponse> getAssignedWorkoutsByMember(Long memberId) {
+    public PaginationResponse<AssignedWorkoutSummaryResponse> getAssignedWorkoutsByMember(
+            Long memberId, int page, int size, String sortBy, String direction
+    ) {
         if (!memberRepository.existsById(memberId)) {
             throw new ResourceNotFoundException("Member not found with id: " + memberId);
         }
-        return assignedWorkoutRepository.findByMember_Id(memberId).stream()
-                .map(assignedWorkoutMapper::toSummaryResponse)
-                .toList();
+        Page<AssignedWorkout> assignments = assignedWorkoutRepository.findByMember_Id(
+                memberId,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "startDate", "endDate", "status", "createdAt"))
+        );
+        return PaginationResponse.from(assignments.map(assignedWorkoutMapper::toSummaryResponse), sortBy, direction);
     }
 
     public AssignedWorkoutResponse updateAssignedWorkout(Long id, AssignedWorkoutRequest request) {

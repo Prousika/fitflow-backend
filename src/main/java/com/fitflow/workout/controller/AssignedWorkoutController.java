@@ -1,12 +1,13 @@
 package com.fitflow.workout.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.workout.dto.AssignedWorkoutRequest;
 import com.fitflow.workout.dto.AssignedWorkoutResponse;
 import com.fitflow.workout.dto.AssignedWorkoutSummaryResponse;
+import com.fitflow.workout.entity.AssignedWorkout.AssignedWorkoutStatus;
 import com.fitflow.workout.service.AssignedWorkoutService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,10 +38,18 @@ public class AssignedWorkoutController {
     }
 
     @GetMapping("/api/assigned-workouts")
-    public ResponseEntity<ApiResponse<List<AssignedWorkoutSummaryResponse>>> getAllAssignedWorkouts() {
+    public ResponseEntity<ApiResponse<PaginationResponse<AssignedWorkoutSummaryResponse>>> getAllAssignedWorkouts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) Long memberId,
+            @RequestParam(required = false) AssignedWorkoutStatus status
+    ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Assigned workouts retrieved successfully",
-                        assignedWorkoutService.getAllAssignedWorkouts())
+                        assignedWorkoutService.getAllAssignedWorkouts(
+                                page, size, sortBy, direction, memberId, status))
         );
     }
 
@@ -52,12 +62,17 @@ public class AssignedWorkoutController {
     }
 
     @GetMapping("/api/members/{memberId}/assigned-workouts")
-    public ResponseEntity<ApiResponse<List<AssignedWorkoutSummaryResponse>>> getAssignedWorkoutsByMember(
-            @PathVariable Long memberId
+    public ResponseEntity<ApiResponse<PaginationResponse<AssignedWorkoutSummaryResponse>>> getAssignedWorkoutsByMember(
+            @PathVariable Long memberId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
     ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Member assigned workouts retrieved successfully",
-                        assignedWorkoutService.getAssignedWorkoutsByMember(memberId))
+                        assignedWorkoutService.getAssignedWorkoutsByMember(
+                                memberId, page, size, sortBy, direction))
         );
     }
 

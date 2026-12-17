@@ -1,12 +1,12 @@
 package com.fitflow.member.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.member.dto.MemberProfileResponse;
 import com.fitflow.member.dto.MemberRequest;
 import com.fitflow.member.dto.MemberResponse;
 import com.fitflow.member.service.MemberService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,9 +37,17 @@ public class MemberController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<MemberResponse>>> getAllMembers() {
+    public ResponseEntity<ApiResponse<PaginationResponse<MemberResponse>>> getAllMembers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long trainerId
+    ) {
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Members retrieved successfully", memberService.getAllMembers())
+                new ApiResponse<>(true, "Members retrieved successfully",
+                        memberService.getAllMembers(page, size, sortBy, direction, search, trainerId))
         );
     }
 

@@ -1,11 +1,13 @@
 package com.fitflow.user.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.enums.Role;
+import com.fitflow.common.enums.UserStatus;
 import com.fitflow.user.dto.UserRequest;
 import com.fitflow.user.dto.UserResponse;
 import com.fitflow.user.service.UserService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -33,9 +36,18 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers() {
+    public ResponseEntity<ApiResponse<PaginationResponse<UserResponse>>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Role role,
+            @RequestParam(required = false) UserStatus status
+    ) {
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Users retrieved successfully", userService.getAllUsers())
+                new ApiResponse<>(true, "Users retrieved successfully",
+                        userService.getAllUsers(page, size, sortBy, direction, search, role, status))
         );
     }
 

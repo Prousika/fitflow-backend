@@ -1,5 +1,7 @@
 package com.fitflow.workout.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.trainer.entity.Trainer;
@@ -10,8 +12,9 @@ import com.fitflow.workout.dto.WorkoutTemplateSummaryResponse;
 import com.fitflow.workout.entity.WorkoutTemplate;
 import com.fitflow.workout.mapper.WorkoutTemplateMapper;
 import com.fitflow.workout.repository.WorkoutTemplateRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,10 +39,17 @@ public class WorkoutTemplateService {
     }
 
     @Transactional(readOnly = true)
-    public List<WorkoutTemplateSummaryResponse> getAllWorkoutTemplates() {
-        return workoutTemplateRepository.findByIsActiveTrue().stream()
-                .map(workoutTemplateMapper::toSummaryResponse)
-                .toList();
+    public PaginationResponse<WorkoutTemplateSummaryResponse> getAllWorkoutTemplates(
+            int page, int size, String sortBy, String direction, String search, Long trainerId
+    ) {
+        Page<WorkoutTemplate> templates = workoutTemplateRepository.searchActive(
+                PaginationSupport.normalizeSearch(search),
+                trainerId,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "name", "level", "isActive", "createdAt", "updatedAt"))
+        );
+        return PaginationResponse.from(templates.map(workoutTemplateMapper::toSummaryResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)

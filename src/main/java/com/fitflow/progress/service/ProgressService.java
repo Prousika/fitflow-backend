@@ -1,5 +1,7 @@
 package com.fitflow.progress.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.member.entity.Member;
 import com.fitflow.member.repository.MemberRepository;
@@ -10,8 +12,10 @@ import com.fitflow.progress.mapper.ProgressMapper;
 import com.fitflow.progress.repository.ProgressRepository;
 import com.fitflow.trainer.entity.Trainer;
 import com.fitflow.trainer.repository.TrainerRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,10 +37,16 @@ public class ProgressService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProgressResponse> getAllProgress() {
-        return progressRepository.findAll().stream()
-                .map(progressMapper::toResponse)
-                .toList();
+    public PaginationResponse<ProgressResponse> getAllProgress(
+            int page, int size, String sortBy, String direction, Long memberId
+    ) {
+        Pageable pageable = PaginationSupport.pageable(
+                page, size, sortBy, direction,
+                Set.of("id", "weightKg", "bodyFatPercent", "muscleMassKg", "recordedDate"));
+        Page<ProgressLog> records = memberId == null
+                ? progressRepository.findAll(pageable)
+                : progressRepository.findByMember_Id(memberId, pageable);
+        return PaginationResponse.from(records.map(progressMapper::toResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)
@@ -45,13 +55,19 @@ public class ProgressService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProgressResponse> getProgressHistoryByMember(Long memberId) {
+    public PaginationResponse<ProgressResponse> getProgressHistoryByMember(
+            Long memberId, int page, int size, String sortBy, String direction
+    ) {
         if (!memberRepository.existsById(memberId)) {
             throw new ResourceNotFoundException("Member not found with id: " + memberId);
         }
-        return progressRepository.findByMember_IdOrderByRecordedDateDescIdDesc(memberId).stream()
-                .map(progressMapper::toResponse)
-                .toList();
+        Page<ProgressLog> records = progressRepository.findByMember_Id(
+                memberId,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "weightKg", "bodyFatPercent", "muscleMassKg", "recordedDate"))
+        );
+        return PaginationResponse.from(records.map(progressMapper::toResponse), sortBy, direction);
     }
 
     public ProgressResponse updateProgress(Long id, ProgressRequest request) {

@@ -1,12 +1,13 @@
 package com.fitflow.membership.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.membership.dto.MembershipRequest;
 import com.fitflow.membership.dto.MembershipResponse;
 import com.fitflow.membership.dto.MembershipSummaryResponse;
+import com.fitflow.membership.entity.Membership.MembershipStatus;
 import com.fitflow.membership.service.MembershipService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,9 +38,17 @@ public class MembershipController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<MembershipResponse>>> getAllMemberships() {
+    public ResponseEntity<ApiResponse<PaginationResponse<MembershipResponse>>> getAllMemberships(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) Long memberId,
+            @RequestParam(required = false) MembershipStatus status
+    ) {
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Memberships retrieved successfully", membershipService.getAllMemberships())
+                new ApiResponse<>(true, "Memberships retrieved successfully",
+                        membershipService.getAllMemberships(page, size, sortBy, direction, memberId, status))
         );
     }
 
@@ -50,12 +60,16 @@ public class MembershipController {
     }
 
     @GetMapping("/member/{memberId}")
-    public ResponseEntity<ApiResponse<List<MembershipSummaryResponse>>> getMembershipsByMemberId(
-            @PathVariable Long memberId
+    public ResponseEntity<ApiResponse<PaginationResponse<MembershipSummaryResponse>>> getMembershipsByMemberId(
+            @PathVariable Long memberId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
     ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Member memberships retrieved successfully",
-                        membershipService.getMembershipsByMemberId(memberId))
+                        membershipService.getMembershipsByMemberId(memberId, page, size, sortBy, direction))
         );
     }
 

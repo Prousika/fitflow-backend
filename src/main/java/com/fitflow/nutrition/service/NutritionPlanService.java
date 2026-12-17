@@ -1,5 +1,7 @@
 package com.fitflow.nutrition.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.nutrition.dto.NutritionPlanRequest;
@@ -10,8 +12,9 @@ import com.fitflow.nutrition.mapper.NutritionPlanMapper;
 import com.fitflow.nutrition.repository.NutritionPlanRepository;
 import com.fitflow.trainer.entity.Trainer;
 import com.fitflow.trainer.repository.TrainerRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,10 +39,18 @@ public class NutritionPlanService {
     }
 
     @Transactional(readOnly = true)
-    public List<NutritionPlanSummaryResponse> getAllNutritionPlans() {
-        return nutritionPlanRepository.findByIsActiveTrue().stream()
-                .map(nutritionPlanMapper::toSummaryResponse)
-                .toList();
+    public PaginationResponse<NutritionPlanSummaryResponse> getAllNutritionPlans(
+            int page, int size, String sortBy, String direction, String search, Long trainerId
+    ) {
+        Page<NutritionPlan> plans = nutritionPlanRepository.searchActive(
+                PaginationSupport.normalizeSearch(search),
+                trainerId,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "name", "dailyCalories", "proteinGrams", "waterLiters",
+                                "isActive", "createdAt", "updatedAt"))
+        );
+        return PaginationResponse.from(plans.map(nutritionPlanMapper::toSummaryResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)

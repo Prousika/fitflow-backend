@@ -1,6 +1,9 @@
 package com.fitflow.membership.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.exception.BadRequestException;
+import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.member.entity.Member;
 import com.fitflow.member.repository.MemberRepository;
@@ -13,8 +16,9 @@ import com.fitflow.membership.mapper.MembershipMapper;
 import com.fitflow.membership.repository.MembershipRepository;
 import com.fitflow.membershipplan.entity.MembershipPlan;
 import com.fitflow.membershipplan.repository.MembershipPlanRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,10 +44,17 @@ public class MembershipService {
     }
 
     @Transactional(readOnly = true)
-    public List<MembershipResponse> getAllMemberships() {
-        return membershipRepository.findAll().stream()
-                .map(membershipMapper::toResponse)
-                .toList();
+    public PaginationResponse<MembershipResponse> getAllMemberships(
+            int page, int size, String sortBy, String direction, Long memberId, MembershipStatus status
+    ) {
+        Page<Membership> memberships = membershipRepository.search(
+                memberId,
+                status,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "startDate", "endDate", "status", "createdAt", "updatedAt"))
+        );
+        return PaginationResponse.from(memberships.map(membershipMapper::toResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)
@@ -52,13 +63,19 @@ public class MembershipService {
     }
 
     @Transactional(readOnly = true)
-    public List<MembershipSummaryResponse> getMembershipsByMemberId(Long memberId) {
+    public PaginationResponse<MembershipSummaryResponse> getMembershipsByMemberId(
+            Long memberId, int page, int size, String sortBy, String direction
+    ) {
         if (!memberRepository.existsById(memberId)) {
             throw new ResourceNotFoundException("Member not found with id: " + memberId);
         }
-        return membershipRepository.findByMember_Id(memberId).stream()
-                .map(membershipMapper::toSummaryResponse)
-                .toList();
+        Page<Membership> memberships = membershipRepository.findByMember_Id(
+                memberId,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "startDate", "endDate", "status", "createdAt", "updatedAt"))
+        );
+        return PaginationResponse.from(memberships.map(membershipMapper::toSummaryResponse), sortBy, direction);
     }
 
     public MembershipResponse updateMembership(Long id, MembershipRequest request) {
@@ -122,7 +139,7 @@ public class MembershipService {
                         membershipId
                 );
         if (alreadyHasActiveMembership) {
-            throw new BadRequestException("The member already has an active membership");
+            throw new DuplicateResourceException("The member already has an active membership");
         }
     }
 }

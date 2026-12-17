@@ -4,9 +4,9 @@ import com.fitflow.attendance.dto.AttendanceRequest;
 import com.fitflow.attendance.dto.AttendanceResponse;
 import com.fitflow.attendance.service.AttendanceService;
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,10 +38,16 @@ public class AttendanceController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<AttendanceResponse>>> getAllAttendance() {
+    public ResponseEntity<ApiResponse<PaginationResponse<AttendanceResponse>>> getAllAttendance(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) Long memberId
+    ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Attendance records retrieved successfully",
-                        attendanceService.getAllAttendance())
+                        attendanceService.getAllAttendance(page, size, sortBy, direction, memberId))
         );
     }
 
@@ -54,12 +60,16 @@ public class AttendanceController {
     }
 
     @GetMapping("/member/{memberId}")
-    public ResponseEntity<ApiResponse<List<AttendanceResponse>>> getAttendanceByMemberId(
-            @PathVariable Long memberId
+    public ResponseEntity<ApiResponse<PaginationResponse<AttendanceResponse>>> getAttendanceByMemberId(
+            @PathVariable Long memberId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
     ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Member attendance retrieved successfully",
-                        attendanceService.getAttendanceByMemberId(memberId))
+                        attendanceService.getAttendanceByMemberId(memberId, page, size, sortBy, direction))
         );
     }
 

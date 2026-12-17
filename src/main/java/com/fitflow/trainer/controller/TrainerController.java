@@ -1,11 +1,11 @@
 package com.fitflow.trainer.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.trainer.dto.TrainerRequest;
 import com.fitflow.trainer.dto.TrainerResponse;
 import com.fitflow.trainer.service.TrainerService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -35,9 +36,17 @@ public class TrainerController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<TrainerResponse>>> getAllTrainers() {
+    public ResponseEntity<ApiResponse<PaginationResponse<TrainerResponse>>> getAllTrainers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Boolean active
+    ) {
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Trainers retrieved successfully", trainerService.getAllTrainers())
+                new ApiResponse<>(true, "Trainers retrieved successfully",
+                        trainerService.getAllTrainers(page, size, sortBy, direction, search, active))
         );
     }
 

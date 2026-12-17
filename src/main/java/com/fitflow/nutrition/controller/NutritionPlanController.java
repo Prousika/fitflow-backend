@@ -1,12 +1,12 @@
 package com.fitflow.nutrition.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.nutrition.dto.NutritionPlanRequest;
 import com.fitflow.nutrition.dto.NutritionPlanResponse;
 import com.fitflow.nutrition.dto.NutritionPlanSummaryResponse;
 import com.fitflow.nutrition.service.NutritionPlanService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,10 +37,17 @@ public class NutritionPlanController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<NutritionPlanSummaryResponse>>> getAllNutritionPlans() {
+    public ResponseEntity<ApiResponse<PaginationResponse<NutritionPlanSummaryResponse>>> getAllNutritionPlans(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long trainerId
+    ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Nutrition plans retrieved successfully",
-                        nutritionPlanService.getAllNutritionPlans())
+                        nutritionPlanService.getAllNutritionPlans(page, size, sortBy, direction, search, trainerId))
         );
     }
 

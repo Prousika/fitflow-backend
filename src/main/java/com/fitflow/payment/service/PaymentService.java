@@ -1,5 +1,7 @@
 package com.fitflow.payment.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.exception.BadRequestException;
 import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
@@ -11,10 +13,12 @@ import com.fitflow.payment.dto.PaymentRequest;
 import com.fitflow.payment.dto.PaymentResponse;
 import com.fitflow.payment.dto.PaymentSummaryResponse;
 import com.fitflow.payment.entity.Payment;
+import com.fitflow.payment.enums.PaymentStatus;
 import com.fitflow.payment.mapper.PaymentMapper;
 import com.fitflow.payment.repository.PaymentRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,10 +44,18 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentSummaryResponse> getAllPayments() {
-        return paymentRepository.findAll().stream()
-                .map(paymentMapper::toSummaryResponse)
-                .toList();
+    public PaginationResponse<PaymentSummaryResponse> getAllPayments(
+            int page, int size, String sortBy, String direction, Long memberId, PaymentStatus status
+    ) {
+        Page<Payment> payments = paymentRepository.search(
+                memberId,
+                status,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "amount", "paymentMethod", "status", "transactionRef",
+                                "transactionDate", "createdAt"))
+        );
+        return PaginationResponse.from(payments.map(paymentMapper::toSummaryResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)

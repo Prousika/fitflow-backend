@@ -1,12 +1,13 @@
 package com.fitflow.payment.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.payment.dto.PaymentRequest;
 import com.fitflow.payment.dto.PaymentResponse;
 import com.fitflow.payment.dto.PaymentSummaryResponse;
+import com.fitflow.payment.enums.PaymentStatus;
 import com.fitflow.payment.service.PaymentService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,9 +38,17 @@ public class PaymentController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<PaymentSummaryResponse>>> getAllPayments() {
+    public ResponseEntity<ApiResponse<PaginationResponse<PaymentSummaryResponse>>> getAllPayments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) Long memberId,
+            @RequestParam(required = false) PaymentStatus status
+    ) {
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Payments retrieved successfully", paymentService.getAllPayments())
+                new ApiResponse<>(true, "Payments retrieved successfully",
+                        paymentService.getAllPayments(page, size, sortBy, direction, memberId, status))
         );
     }
 

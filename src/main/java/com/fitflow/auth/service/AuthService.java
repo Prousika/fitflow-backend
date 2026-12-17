@@ -5,14 +5,17 @@ import com.fitflow.auth.dto.LoginResponse;
 import com.fitflow.auth.dto.RegisterRequest;
 import com.fitflow.auth.dto.RegisterResponse;
 import com.fitflow.common.enums.Role;
-import com.fitflow.common.enums.UserStatus;
-import com.fitflow.exception.BadRequestException;
-import com.fitflow.security.CustomUserDetailsService;
+import com.fitflow.exception.DuplicateResourceException;
+import com.fitflow.exception.UnauthorizedException;
 import com.fitflow.security.JwtService;
 import com.fitflow.user.entity.User;
 import com.fitflow.user.repository.UserRepository;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,12 +29,12 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final CustomUserDetailsService customUserDetailsService;
+    private final AuthenticationManager authenticationManager;
 
     public RegisterResponse register(RegisterRequest request) {
         String email = normalizeEmail(request.getEmail());
         if (userRepository.existsByEmail(email)) {
-            throw new BadRequestException("An account with this email already exists");
+            throw new DuplicateResourceException("An account with this email already exists");
         }
 
         User user = new User(
@@ -52,15 +55,18 @@ public class AuthService {
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         String email = normalizeEmail(request.getEmail());
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new BadRequestException("Invalid email or password"));
-
-        if (user.getStatus() != UserStatus.ACTIVE
-                || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BadRequestException("Invalid email or password");
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, request.getPassword())
+            );
+        } catch (AuthenticationException exception) {
+            throw new UnauthorizedException("Invalid email or password", exception);
         }
 
-        UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String token = jwtService.generateToken(userDetails);
         return new LoginResponse(token, user.getId(), user.getEmail(), user.getRole(), user.getStatus());
     }

@@ -1,12 +1,12 @@
 package com.fitflow.workout.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.workout.dto.WorkoutExerciseRequest;
 import com.fitflow.workout.dto.WorkoutExerciseResponse;
 import com.fitflow.workout.dto.WorkoutExerciseSummaryResponse;
 import com.fitflow.workout.service.WorkoutExerciseService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -35,10 +36,16 @@ public class WorkoutExerciseController {
     }
 
     @GetMapping("/api/workout-exercises")
-    public ResponseEntity<ApiResponse<List<WorkoutExerciseResponse>>> getAllWorkoutExercises() {
+    public ResponseEntity<ApiResponse<PaginationResponse<WorkoutExerciseResponse>>> getAllWorkoutExercises(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) Long templateId
+    ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Workout exercises retrieved successfully",
-                        workoutExerciseService.getAllWorkoutExercises())
+                        workoutExerciseService.getAllWorkoutExercises(page, size, sortBy, direction, templateId))
         );
     }
 
@@ -70,12 +77,17 @@ public class WorkoutExerciseController {
     }
 
     @GetMapping("/api/workout-templates/{templateId}/exercises")
-    public ResponseEntity<ApiResponse<List<WorkoutExerciseSummaryResponse>>> getWorkoutExercisesByTemplateId(
-            @PathVariable Long templateId
+    public ResponseEntity<ApiResponse<PaginationResponse<WorkoutExerciseSummaryResponse>>> getWorkoutExercisesByTemplateId(
+            @PathVariable Long templateId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
     ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Template exercises retrieved successfully",
-                        workoutExerciseService.getWorkoutExercisesByTemplateId(templateId))
+                        workoutExerciseService.getWorkoutExercisesByTemplateId(
+                                templateId, page, size, sortBy, direction))
         );
     }
 }

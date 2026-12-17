@@ -1,5 +1,7 @@
 package com.fitflow.workout.service;
 
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
 import com.fitflow.exception.BadRequestException;
 import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
@@ -9,8 +11,9 @@ import com.fitflow.workout.dto.ExerciseSummaryResponse;
 import com.fitflow.workout.entity.Exercise;
 import com.fitflow.workout.mapper.ExerciseMapper;
 import com.fitflow.workout.repository.ExerciseRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,10 +35,16 @@ public class ExerciseService {
     }
 
     @Transactional(readOnly = true)
-    public List<ExerciseSummaryResponse> getAllExercises() {
-        return exerciseRepository.findByIsActiveTrue().stream()
-                .map(exerciseMapper::toSummaryResponse)
-                .toList();
+    public PaginationResponse<ExerciseSummaryResponse> getAllExercises(
+            int page, int size, String sortBy, String direction, String search
+    ) {
+        Page<Exercise> exercises = exerciseRepository.searchActive(
+                PaginationSupport.normalizeSearch(search),
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "exerciseName", "muscleGroup", "isActive"))
+        );
+        return PaginationResponse.from(exercises.map(exerciseMapper::toSummaryResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)

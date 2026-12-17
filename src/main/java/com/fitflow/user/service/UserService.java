@@ -1,17 +1,21 @@
 package com.fitflow.user.service;
 
 import com.fitflow.common.enums.UserStatus;
+import com.fitflow.common.enums.Role;
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
+import com.fitflow.exception.DuplicateResourceException;
+import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.user.dto.UserRequest;
 import com.fitflow.user.dto.UserResponse;
 import com.fitflow.user.entity.User;
 import com.fitflow.user.mapper.UserMapper;
 import com.fitflow.user.repository.UserRepository;
-import java.util.List;
-import org.springframework.http.HttpStatus;
+import java.util.Set;
+import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional
@@ -31,7 +35,7 @@ public class UserService {
      */
     public UserResponse createUser(UserRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "A user with this email already exists");
+            throw new DuplicateResourceException("A user with this email already exists");
         }
 
         User user = userMapper.toEntity(request);
@@ -56,7 +60,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse getUserByEmail(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         return userMapper.toResponse(user);
     }
 
@@ -66,10 +70,18 @@ public class UserService {
      * @return all users
      */
     @Transactional(readOnly = true)
-    public List<UserResponse> getAllUsers() {
-        return userRepository.findAll().stream()
-                .map(userMapper::toResponse)
-                .toList();
+    public PaginationResponse<UserResponse> getAllUsers(
+            int page, int size, String sortBy, String direction, String search, Role role, UserStatus status
+    ) {
+        Page<User> users = userRepository.search(
+                PaginationSupport.normalizeSearch(search),
+                role,
+                status,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "email", "role", "status", "createdAt", "updatedAt"))
+        );
+        return PaginationResponse.from(users.map(userMapper::toResponse), sortBy, direction);
     }
 
     /**
@@ -83,7 +95,7 @@ public class UserService {
         User user = findUserById(id);
         if (!user.getEmail().equalsIgnoreCase(request.getEmail())
                 && userRepository.existsByEmail(request.getEmail())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "A user with this email already exists");
+            throw new DuplicateResourceException("A user with this email already exists");
         }
 
         userMapper.updateEntity(request, user);
@@ -105,6 +117,6 @@ public class UserService {
 
     private User findUserById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 }

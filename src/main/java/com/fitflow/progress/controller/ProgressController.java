@@ -1,11 +1,11 @@
 package com.fitflow.progress.controller;
 
 import com.fitflow.common.dto.ApiResponse;
+import com.fitflow.common.dto.PaginationResponse;
 import com.fitflow.progress.dto.ProgressRequest;
 import com.fitflow.progress.dto.ProgressResponse;
 import com.fitflow.progress.service.ProgressService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -35,9 +36,16 @@ public class ProgressController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<ProgressResponse>>> getAllProgress() {
+    public ResponseEntity<ApiResponse<PaginationResponse<ProgressResponse>>> getAllProgress(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) Long memberId
+    ) {
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Progress records retrieved successfully", progressService.getAllProgress())
+                new ApiResponse<>(true, "Progress records retrieved successfully",
+                        progressService.getAllProgress(page, size, sortBy, direction, memberId))
         );
     }
 
@@ -49,12 +57,16 @@ public class ProgressController {
     }
 
     @GetMapping("/member/{memberId}")
-    public ResponseEntity<ApiResponse<List<ProgressResponse>>> getProgressHistory(
-            @PathVariable Long memberId
+    public ResponseEntity<ApiResponse<PaginationResponse<ProgressResponse>>> getProgressHistory(
+            @PathVariable Long memberId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
     ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Member progress history retrieved successfully",
-                        progressService.getProgressHistoryByMember(memberId))
+                        progressService.getProgressHistoryByMember(memberId, page, size, sortBy, direction))
         );
     }
 

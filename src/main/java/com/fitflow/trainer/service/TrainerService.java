@@ -1,6 +1,8 @@
 package com.fitflow.trainer.service;
 
-import com.fitflow.exception.BadRequestException;
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
+import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.trainer.dto.TrainerRequest;
 import com.fitflow.trainer.dto.TrainerResponse;
@@ -9,8 +11,9 @@ import com.fitflow.trainer.mapper.TrainerMapper;
 import com.fitflow.trainer.repository.TrainerRepository;
 import com.fitflow.user.entity.User;
 import com.fitflow.user.repository.UserRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +28,7 @@ public class TrainerService {
 
     public TrainerResponse createTrainer(TrainerRequest request) {
         if (trainerRepository.existsByUser_Id(request.getUserId())) {
-            throw new BadRequestException("A trainer profile already exists for this user");
+            throw new DuplicateResourceException("A trainer profile already exists for this user");
         }
 
         User user = findUserById(request.getUserId());
@@ -34,10 +37,18 @@ public class TrainerService {
     }
 
     @Transactional(readOnly = true)
-    public List<TrainerResponse> getAllTrainers() {
-        return trainerRepository.findAll().stream()
-                .map(trainerMapper::toResponse)
-                .toList();
+    public PaginationResponse<TrainerResponse> getAllTrainers(
+            int page, int size, String sortBy, String direction, String search, Boolean active
+    ) {
+        Page<Trainer> trainers = trainerRepository.search(
+                PaginationSupport.normalizeSearch(search),
+                active,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "name", "specialization", "qualification", "experienceYears",
+                                "phone", "salary", "isActive", "createdAt", "updatedAt"))
+        );
+        return PaginationResponse.from(trainers.map(trainerMapper::toResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +59,7 @@ public class TrainerService {
     public TrainerResponse updateTrainer(Long id, TrainerRequest request) {
         Trainer trainer = findTrainerById(id);
         if (trainerRepository.existsByUser_IdAndIdNot(request.getUserId(), id)) {
-            throw new BadRequestException("A trainer profile already exists for this user");
+            throw new DuplicateResourceException("A trainer profile already exists for this user");
         }
 
         User user = findUserById(request.getUserId());

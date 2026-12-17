@@ -1,6 +1,8 @@
 package com.fitflow.member.service;
 
-import com.fitflow.exception.BadRequestException;
+import com.fitflow.common.dto.PaginationResponse;
+import com.fitflow.common.pagination.PaginationSupport;
+import com.fitflow.exception.DuplicateResourceException;
 import com.fitflow.exception.ResourceNotFoundException;
 import com.fitflow.member.dto.MemberProfileResponse;
 import com.fitflow.member.dto.MemberRequest;
@@ -12,8 +14,9 @@ import com.fitflow.trainer.entity.Trainer;
 import com.fitflow.trainer.repository.TrainerRepository;
 import com.fitflow.user.entity.User;
 import com.fitflow.user.repository.UserRepository;
-import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +32,7 @@ public class MemberService {
 
     public MemberResponse createMember(MemberRequest request) {
         if (memberRepository.existsByUser_Id(request.getUserId())) {
-            throw new BadRequestException("A member profile already exists for this user");
+            throw new DuplicateResourceException("A member profile already exists for this user");
         }
         validatePhone(request.getPhone(), null);
 
@@ -40,10 +43,18 @@ public class MemberService {
     }
 
     @Transactional(readOnly = true)
-    public List<MemberResponse> getAllMembers() {
-        return memberRepository.findAllByIsActiveTrue().stream()
-                .map(memberMapper::toResponse)
-                .toList();
+    public PaginationResponse<MemberResponse> getAllMembers(
+            int page, int size, String sortBy, String direction, String search, Long trainerId
+    ) {
+        Page<Member> members = memberRepository.searchActive(
+                PaginationSupport.normalizeSearch(search),
+                trainerId,
+                PaginationSupport.pageable(
+                        page, size, sortBy, direction,
+                        Set.of("id", "name", "phone", "gender", "dateOfBirth", "heightCm",
+                                "isActive", "createdAt", "updatedAt"))
+        );
+        return PaginationResponse.from(members.map(memberMapper::toResponse), sortBy, direction);
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +72,7 @@ public class MemberService {
     public MemberResponse updateMember(Long id, MemberRequest request) {
         Member member = findActiveMemberById(id);
         if (memberRepository.existsByUser_IdAndIdNot(request.getUserId(), id)) {
-            throw new BadRequestException("A member profile already exists for this user");
+            throw new DuplicateResourceException("A member profile already exists for this user");
         }
         validatePhone(request.getPhone(), id);
 
@@ -104,7 +115,7 @@ public class MemberService {
                 ? memberRepository.existsByPhone(phone)
                 : memberRepository.existsByPhoneAndIdNot(phone, memberId);
         if (alreadyUsed) {
-            throw new BadRequestException("A member with this phone number already exists");
+            throw new DuplicateResourceException("A member with this phone number already exists");
         }
     }
 }
