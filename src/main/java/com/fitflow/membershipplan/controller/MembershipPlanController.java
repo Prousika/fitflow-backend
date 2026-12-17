@@ -7,6 +7,9 @@ import com.fitflow.membershipplan.dto.MembershipPlanResponse;
 import com.fitflow.membershipplan.service.MembershipPlanService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,10 +25,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/membership-plans")
 @RequiredArgsConstructor
+@Tag(name = "Membership Plan Management", description = "Manage membership plans available to members")
+
 public class MembershipPlanController {
 
     private final MembershipPlanService membershipPlanService;
 
+    @Operation(summary = "Create membership plan")
+    
     @PostMapping
     public ResponseEntity<ApiResponse<MembershipPlanResponse>> createMembershipPlan(
             @Valid @RequestBody MembershipPlanRequest request
@@ -35,6 +42,8 @@ public class MembershipPlanController {
                 .body(new ApiResponse<>(true, "Membership plan created successfully", plan));
     }
 
+    @Operation(summary = "Get membership plans")
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<MembershipPlanResponse>>> getAllMembershipPlans(
             @RequestParam(defaultValue = "0") int page,
@@ -49,6 +58,8 @@ public class MembershipPlanController {
         );
     }
 
+    @Operation(summary = "Get membership plan by ID")
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<MembershipPlanResponse>> getMembershipPlanById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -57,6 +68,8 @@ public class MembershipPlanController {
         );
     }
 
+    @Operation(summary = "Update membership plan")
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<MembershipPlanResponse>> updateMembershipPlan(
             @PathVariable Long id,
@@ -68,6 +81,8 @@ public class MembershipPlanController {
         );
     }
 
+    @Operation(summary = "Deactivate membership plan")
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<MembershipPlanResponse>> deleteMembershipPlan(@PathVariable Long id) {
         return ResponseEntity.ok(

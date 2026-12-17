@@ -9,6 +9,9 @@ import com.fitflow.user.dto.UserResponse;
 import com.fitflow.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,10 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
+@Tag(name = "User Management", description = "Manage user accounts, roles, and account status")
+
 public class UserController {
 
     private final UserService userService;
 
+    @Operation(summary = "Create user")
+    
     @PostMapping
     public ResponseEntity<ApiResponse<UserResponse>> createUser(@Valid @RequestBody UserRequest request) {
         UserResponse user = userService.createUser(request);
@@ -35,6 +42,8 @@ public class UserController {
                 .body(new ApiResponse<>(true, "User created successfully", user));
     }
 
+    @Operation(summary = "Get all users")
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<UserResponse>>> getAllUsers(
             @RequestParam(defaultValue = "0") int page,
@@ -51,12 +60,16 @@ public class UserController {
         );
     }
 
+    @Operation(summary = "Get user by ID")
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable Long id) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "User retrieved successfully", userService.getUserById(id))
         );
     }
+    @Operation(summary = "Update user")
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<UserResponse>> updateUser(
             @PathVariable Long id,
@@ -67,6 +80,8 @@ public class UserController {
         );
     }
 
+    @Operation(summary = "Disable user")
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<UserResponse>> disableUser(@PathVariable Long id) {
         return ResponseEntity.ok(

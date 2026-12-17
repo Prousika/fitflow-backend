@@ -9,6 +9,9 @@ import com.fitflow.membership.entity.Membership.MembershipStatus;
 import com.fitflow.membership.service.MembershipService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,10 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/memberships")
 @RequiredArgsConstructor
+@Tag(name = "Membership Management", description = "Manage member subscriptions and membership status")
+
 public class MembershipController {
 
     private final MembershipService membershipService;
 
+    @Operation(summary = "Create membership")
+    
     @PostMapping
     public ResponseEntity<ApiResponse<MembershipResponse>> createMembership(
             @Valid @RequestBody MembershipRequest request
@@ -37,6 +44,8 @@ public class MembershipController {
                 .body(new ApiResponse<>(true, "Membership created successfully", membership));
     }
 
+    @Operation(summary = "Get all memberships")
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<MembershipResponse>>> getAllMemberships(
             @RequestParam(defaultValue = "0") int page,
@@ -52,6 +61,8 @@ public class MembershipController {
         );
     }
 
+    @Operation(summary = "Get membership by ID")
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<MembershipResponse>> getMembershipById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -59,6 +70,8 @@ public class MembershipController {
         );
     }
 
+    @Operation(summary = "Get memberships by member")
+    
     @GetMapping("/member/{memberId}")
     public ResponseEntity<ApiResponse<PaginationResponse<MembershipSummaryResponse>>> getMembershipsByMemberId(
             @PathVariable Long memberId,
@@ -73,6 +86,8 @@ public class MembershipController {
         );
     }
 
+    @Operation(summary = "Update membership")
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<MembershipResponse>> updateMembership(
             @PathVariable Long id,
@@ -84,6 +99,8 @@ public class MembershipController {
         );
     }
 
+    @Operation(summary = "Cancel membership")
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<MembershipResponse>> deleteMembership(@PathVariable Long id) {
         return ResponseEntity.ok(

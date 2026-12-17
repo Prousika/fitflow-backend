@@ -7,6 +7,9 @@ import com.fitflow.trainer.dto.TrainerResponse;
 import com.fitflow.trainer.service.TrainerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,10 +25,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/trainers")
 @RequiredArgsConstructor
+@Tag(name = "Trainer Management", description = "Manage trainer profiles and activation status")
+
 public class TrainerController {
 
     private final TrainerService trainerService;
 
+    @Operation(summary = "Create trainer")
+    
     @PostMapping
     public ResponseEntity<ApiResponse<TrainerResponse>> createTrainer(
             @Valid @RequestBody TrainerRequest request
@@ -35,6 +42,8 @@ public class TrainerController {
                 .body(new ApiResponse<>(true, "Trainer created successfully", response));
     }
 
+    @Operation(summary = "Get all trainers")
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<TrainerResponse>>> getAllTrainers(
             @RequestParam(defaultValue = "0") int page,
@@ -50,6 +59,8 @@ public class TrainerController {
         );
     }
 
+    @Operation(summary = "Get trainer by ID")
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<TrainerResponse>> getTrainerById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -57,6 +68,8 @@ public class TrainerController {
         );
     }
 
+    @Operation(summary = "Update trainer")
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<TrainerResponse>> updateTrainer(
             @PathVariable Long id,
@@ -67,6 +80,8 @@ public class TrainerController {
         );
     }
 
+    @Operation(summary = "Deactivate trainer")
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<TrainerResponse>> deleteTrainer(@PathVariable Long id) {
         return ResponseEntity.ok(

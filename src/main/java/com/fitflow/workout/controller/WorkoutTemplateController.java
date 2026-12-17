@@ -8,6 +8,9 @@ import com.fitflow.workout.dto.WorkoutTemplateSummaryResponse;
 import com.fitflow.workout.service.WorkoutTemplateService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,10 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/workout-templates")
 @RequiredArgsConstructor
+@Tag(name = "Workout Management", description = "Manage reusable workout templates and retrieve their summaries")
 public class WorkoutTemplateController {
 
     private final WorkoutTemplateService workoutTemplateService;
 
+    @Operation(summary = "Create workout template")
+    
+    
     @PostMapping
     public ResponseEntity<ApiResponse<WorkoutTemplateResponse>> createWorkoutTemplate(
             @Valid @RequestBody WorkoutTemplateRequest request
@@ -36,6 +43,9 @@ public class WorkoutTemplateController {
                 .body(new ApiResponse<>(true, "Workout template created successfully", template));
     }
 
+    @Operation(summary = "Get workout templates")
+    
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<WorkoutTemplateSummaryResponse>>> getAllWorkoutTemplates(
             @RequestParam(defaultValue = "0") int page,
@@ -51,6 +61,9 @@ public class WorkoutTemplateController {
         );
     }
 
+    @Operation(summary = "Get workout template by ID")
+    
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<WorkoutTemplateResponse>> getWorkoutTemplateById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -59,6 +72,9 @@ public class WorkoutTemplateController {
         );
     }
 
+    @Operation(summary = "Update workout template")
+    
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<WorkoutTemplateResponse>> updateWorkoutTemplate(
             @PathVariable Long id,
@@ -70,6 +86,9 @@ public class WorkoutTemplateController {
         );
     }
 
+    @Operation(summary = "Deactivate workout template")
+    
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<WorkoutTemplateResponse>> deleteWorkoutTemplate(@PathVariable Long id) {
         return ResponseEntity.ok(

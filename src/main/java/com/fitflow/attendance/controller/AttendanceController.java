@@ -8,6 +8,9 @@ import com.fitflow.common.dto.PaginationResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,10 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/attendance")
 @RequiredArgsConstructor
+@Tag(name = "Attendance Management", description = "Record and manage member attendance and check-out times")
+
 public class AttendanceController {
 
     private final AttendanceService attendanceService;
 
+    @Operation(summary = "Record check-in")
+    
     @PostMapping
     public ResponseEntity<ApiResponse<AttendanceResponse>> checkIn(
             @Valid @RequestBody AttendanceRequest request
@@ -37,6 +44,8 @@ public class AttendanceController {
                 .body(new ApiResponse<>(true, "Check-in recorded successfully", attendance));
     }
 
+    @Operation(summary = "Get attendance records")
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<AttendanceResponse>>> getAllAttendance(
             @RequestParam(defaultValue = "0") int page,
@@ -51,6 +60,8 @@ public class AttendanceController {
         );
     }
 
+    @Operation(summary = "Get attendance by ID")
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<AttendanceResponse>> getAttendanceById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -59,6 +70,8 @@ public class AttendanceController {
         );
     }
 
+    @Operation(summary = "Get attendance by member")
+    
     @GetMapping("/member/{memberId}")
     public ResponseEntity<ApiResponse<PaginationResponse<AttendanceResponse>>> getAttendanceByMemberId(
             @PathVariable Long memberId,
@@ -73,6 +86,8 @@ public class AttendanceController {
         );
     }
 
+    @Operation(summary = "Update attendance")
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<AttendanceResponse>> updateAttendance(
             @PathVariable Long id,
@@ -84,6 +99,8 @@ public class AttendanceController {
         );
     }
 
+    @Operation(summary = "Record check-out")
+    
     @PatchMapping("/{id}/check-out")
     public ResponseEntity<ApiResponse<AttendanceResponse>> checkOut(
             @PathVariable Long id,
@@ -95,6 +112,8 @@ public class AttendanceController {
         );
     }
 
+    @Operation(summary = "Delete attendance record")
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<AttendanceResponse>> deleteAttendance(@PathVariable Long id) {
         return ResponseEntity.ok(

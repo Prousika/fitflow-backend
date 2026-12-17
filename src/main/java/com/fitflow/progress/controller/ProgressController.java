@@ -7,6 +7,9 @@ import com.fitflow.progress.dto.ProgressResponse;
 import com.fitflow.progress.service.ProgressService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,10 +25,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/progress")
 @RequiredArgsConstructor
+@Tag(name = "Progress Tracking", description = "Record and review member fitness progress")
+
 public class ProgressController {
 
     private final ProgressService progressService;
 
+    @Operation(summary = "Create progress record")
+    
     @PostMapping
     public ResponseEntity<ApiResponse<ProgressResponse>> createProgress(
             @Valid @RequestBody ProgressRequest request
@@ -35,6 +42,8 @@ public class ProgressController {
                 .body(new ApiResponse<>(true, "Progress record created successfully", progress));
     }
 
+    @Operation(summary = "Get progress records")
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<ProgressResponse>>> getAllProgress(
             @RequestParam(defaultValue = "0") int page,
@@ -49,6 +58,8 @@ public class ProgressController {
         );
     }
 
+    @Operation(summary = "Get progress by ID")
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ProgressResponse>> getProgressById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -56,6 +67,8 @@ public class ProgressController {
         );
     }
 
+    @Operation(summary = "Get member progress history")
+    
     @GetMapping("/member/{memberId}")
     public ResponseEntity<ApiResponse<PaginationResponse<ProgressResponse>>> getProgressHistory(
             @PathVariable Long memberId,
@@ -70,6 +83,8 @@ public class ProgressController {
         );
     }
 
+    @Operation(summary = "Update progress record")
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<ProgressResponse>> updateProgress(
             @PathVariable Long id,
@@ -81,6 +96,8 @@ public class ProgressController {
         );
     }
 
+    @Operation(summary = "Delete progress record")
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<ProgressResponse>> deleteProgress(@PathVariable Long id) {
         return ResponseEntity.ok(

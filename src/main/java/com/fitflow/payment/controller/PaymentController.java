@@ -9,6 +9,9 @@ import com.fitflow.payment.enums.PaymentStatus;
 import com.fitflow.payment.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,10 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/payments")
 @RequiredArgsConstructor
+@Tag(name = "Payment Management", description = "Create, review, update, and remove member payment records")
+
 public class PaymentController {
 
     private final PaymentService paymentService;
 
+    @Operation(summary = "Create payment")
+    
     @PostMapping
     public ResponseEntity<ApiResponse<PaymentResponse>> createPayment(
             @Valid @RequestBody PaymentRequest request
@@ -37,6 +44,8 @@ public class PaymentController {
                 .body(new ApiResponse<>(true, "Payment created successfully", payment));
     }
 
+    @Operation(summary = "Get payments")
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<PaymentSummaryResponse>>> getAllPayments(
             @RequestParam(defaultValue = "0") int page,
@@ -52,6 +61,8 @@ public class PaymentController {
         );
     }
 
+    @Operation(summary = "Get payment by ID")
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<PaymentResponse>> getPaymentById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -59,6 +70,8 @@ public class PaymentController {
         );
     }
 
+    @Operation(summary = "Update payment")
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<PaymentResponse>> updatePayment(
             @PathVariable Long id,
@@ -69,6 +82,8 @@ public class PaymentController {
         );
     }
 
+    @Operation(summary = "Delete payment")
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<PaymentResponse>> deletePayment(@PathVariable Long id) {
         return ResponseEntity.ok(

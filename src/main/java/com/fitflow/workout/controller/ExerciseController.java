@@ -8,6 +8,9 @@ import com.fitflow.workout.dto.ExerciseSummaryResponse;
 import com.fitflow.workout.service.ExerciseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,10 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/exercises")
 @RequiredArgsConstructor
+@Tag(name = "Exercise Management", description = "Create, browse, update, and deactivate exercise definitions")
 public class ExerciseController {
 
     private final ExerciseService exerciseService;
 
+    @Operation(summary = "Create exercise")
+    
+    
     @PostMapping
     public ResponseEntity<ApiResponse<ExerciseResponse>> createExercise(
             @Valid @RequestBody ExerciseRequest request
@@ -36,6 +43,9 @@ public class ExerciseController {
                 .body(new ApiResponse<>(true, "Exercise created successfully", exercise));
     }
 
+    @Operation(summary = "Get all exercises")
+    
+    
     @GetMapping
     public ResponseEntity<ApiResponse<PaginationResponse<ExerciseSummaryResponse>>> getAllExercises(
             @RequestParam(defaultValue = "0") int page,
@@ -50,6 +60,9 @@ public class ExerciseController {
         );
     }
 
+    @Operation(summary = "Get exercise by ID")
+    
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ExerciseResponse>> getExerciseById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -57,6 +70,9 @@ public class ExerciseController {
         );
     }
 
+    @Operation(summary = "Update exercise")
+    
+    
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<ExerciseResponse>> updateExercise(
             @PathVariable Long id,
@@ -67,6 +83,9 @@ public class ExerciseController {
         );
     }
 
+    @Operation(summary = "Deactivate exercise")
+    
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<ExerciseResponse>> deleteExercise(@PathVariable Long id) {
         return ResponseEntity.ok(

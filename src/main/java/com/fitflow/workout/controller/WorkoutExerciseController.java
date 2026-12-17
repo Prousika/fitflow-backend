@@ -8,6 +8,9 @@ import com.fitflow.workout.dto.WorkoutExerciseSummaryResponse;
 import com.fitflow.workout.service.WorkoutExerciseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,10 +25,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
+@Tag(name = "Workout Management", description = "Manage exercises associated with workout templates")
 public class WorkoutExerciseController {
 
     private final WorkoutExerciseService workoutExerciseService;
 
+    @Operation(summary = "Create workout exercise")
+    
+    
     @PostMapping("/api/workout-exercises")
     public ResponseEntity<ApiResponse<WorkoutExerciseResponse>> createWorkoutExercise(
             @Valid @RequestBody WorkoutExerciseRequest request
@@ -35,6 +42,9 @@ public class WorkoutExerciseController {
                 .body(new ApiResponse<>(true, "Workout exercise created successfully", workoutExercise));
     }
 
+    @Operation(summary = "Get workout exercises")
+    
+    
     @GetMapping("/api/workout-exercises")
     public ResponseEntity<ApiResponse<PaginationResponse<WorkoutExerciseResponse>>> getAllWorkoutExercises(
             @RequestParam(defaultValue = "0") int page,
@@ -49,6 +59,9 @@ public class WorkoutExerciseController {
         );
     }
 
+    @Operation(summary = "Get workout exercise by ID")
+    
+    
     @GetMapping("/api/workout-exercises/{id}")
     public ResponseEntity<ApiResponse<WorkoutExerciseResponse>> getWorkoutExerciseById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -57,6 +70,9 @@ public class WorkoutExerciseController {
         );
     }
 
+    @Operation(summary = "Update workout exercise")
+    
+    
     @PutMapping("/api/workout-exercises/{id}")
     public ResponseEntity<ApiResponse<WorkoutExerciseResponse>> updateWorkoutExercise(
             @PathVariable Long id,
@@ -68,6 +84,9 @@ public class WorkoutExerciseController {
         );
     }
 
+    @Operation(summary = "Delete workout exercise")
+    
+    
     @DeleteMapping("/api/workout-exercises/{id}")
     public ResponseEntity<ApiResponse<WorkoutExerciseResponse>> deleteWorkoutExercise(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -76,6 +95,9 @@ public class WorkoutExerciseController {
         );
     }
 
+    @Operation(summary = "Get exercises by template")
+    
+    
     @GetMapping("/api/workout-templates/{templateId}/exercises")
     public ResponseEntity<ApiResponse<PaginationResponse<WorkoutExerciseSummaryResponse>>> getWorkoutExercisesByTemplateId(
             @PathVariable Long templateId,
